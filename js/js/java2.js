@@ -5,7 +5,7 @@ import { ClienteService } from "../services/ClienteService.js?v=2.3.4";
 import { ProveedorService } from "../services/ProveedorService.js?v=2.3.4";
 import { UsuarioService } from "../services/UsuarioService.js?v=2.3.4";
 import { VentasService } from "../services/VentasService.js?v=2.3.4";
-import { collection, doc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, doc, getDocs, orderBy, query, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const servicios = { auth:new AuthService(), productos:new ProductoService(), clientes:new ClienteService(), proveedores:new ProveedorService(), usuarios:new UsuarioService(), ventas:new VentasService() };
@@ -15,7 +15,7 @@ function persistirPendiente(){try{if(ventaPendiente)sessionStorage.setItem(clave
 function recuperarPendiente(){ventaPendiente=null;try{const v=JSON.parse(sessionStorage.getItem(clavePendiente())||"null");if(v?.clave&&v?.huella)ventaPendiente=v;}catch{}}
 let sesion=null, productos=[], clientes=[], proveedores=[], usuarios=[], ventas=[], ventasFiltradas=[], paginaVentas=1, alertas=[], carrito=[], graficoCategorias=null;
 const pilaFoco=[];
-let ventasReporte=[], paginaReporte=1, movimientoCargando=false;
+let ventasReporte=[], paginaReporte=1;
 const tamanoPaginaVentas=5, tamanoPaginaReporte=10;
 const escapar = valor => String(valor ?? "").replace(/[&<>'"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));
 const dinero = n => `S/ ${Number(n||0).toFixed(2)}`;
@@ -213,24 +213,6 @@ function renderTablaReporteVentas(){
 }
 function cambiarPaginaReporte(delta){paginaReporte+=delta;renderTablaReporteVentas();}
 
-async function abrirMovimientos(){
-  if(!esAdmin())return notificar("Acceso restringido.","danger");
-  if(movimientoCargando)return;
-  movimientoCargando=true;
-  $("tablaMovimientos").innerHTML='<tr><td colspan="7" class="empty-row">Cargando movimientos…</td></tr>';
-  $("estadoMovimientos").textContent="";
-  abrirModal("modalMovimientos");
-  try{
-    const snap=await getDocs(query(collection(db,"movimientos"),orderBy("fecha","desc"),limit(100)));
-    const movs=snap.docs.map(d=>({id:d.id,...d.data()}));
-    const nombreProducto=id=>productos.find(p=>p.id===id)?.nombre||id;
-    const nombreUsuario=id=>usuarios.find(u=>u.id===id)?.nombre||id;
-    $("tablaMovimientos").innerHTML=movs.length?movs.map(m=>`<tr><td>${fecha(m.fecha)}</td><td>${escapar(nombreProducto(m.productoId))}</td><td>${m.tipo==="anulacion"?"Anulación":"Venta"}</td><td>${Number(m.cantidad)}</td><td>${Number(m.stockAnterior)} → ${Number(m.stockNuevo)}</td><td>${escapar(nombreUsuario(m.vendedorId))}</td><td>${escapar(m.operacionId||"—")}</td></tr>`).join(""):'<tr><td colspan="7" class="empty-row">Aún no hay movimientos registrados.</td></tr>';
-    $("estadoMovimientos").textContent=movs.length?`Últimos ${conteo(movs.length,"movimiento","movimientos")} (máximo 100).`:"";
-  }catch(err){$("tablaMovimientos").innerHTML=`<tr><td colspan="7" class="empty-row">${escapar(err.message||"No se pudieron cargar los movimientos.")}</td></tr>`;}
-  finally{movimientoCargando=false;}
-}
-
 function imprimirComprobante(){
   if(!$("modalDetalleVenta").classList.contains("show"))return;
   document.body.classList.add("printing-receipt");
@@ -243,7 +225,7 @@ function imprimirComprobante(){
 async function iniciar(perfil){sesion=perfil;recuperarPendiente();aplicarPermisos();try{await Promise.all([cargarProductos(),cargarClientes(),cargarVentas(),cargarAlertas(),...(esAdmin()?[cargarUsuarios(),cargarProveedores()]:[])]);const solicitada=new URLSearchParams(location.search).get("seccion")||"inicio";mostrarSeccion(solicitada);}catch(err){notificar(`No se pudieron cargar los datos: ${err.message}`,"danger");}}
 servicios.auth.observarSesion(perfil=>perfil?iniciar(perfil):location.replace("/pages/login.html"));
 $("btn-cerrar-sesion")?.addEventListener("click",async e=>{e.preventDefault();await servicios.auth.cerrarSesion();location.replace("/pages/login.html");});
-Object.assign(window,{mostrarSeccion,abrirModalProducto,editarProducto:abrirModalProducto,abrirModalCliente,editarCliente:abrirModalCliente,abrirModalProveedor,editarProveedor:abrirModalProveedor,abrirModalUsuario,editarUsuario:abrirModalUsuario,abrirModalVenta,quitarCarrito,cambiarCantidadCarrito,verDetalleVenta,cambiarPaginaVentas,cambiarPaginaReporte,abrirMovimientos,imprimirComprobante,marcarAlertaLeida,anularVenta,confirmarVentaModal,confirmarAnulacionModal,aplicarFiltrosReporte,limpiarFiltrosReporte,filtroRapidoReporte,cerrarModalProducto:()=>cerrarModal("modalProducto"),cerrarModalCliente:()=>cerrarModal("modalCliente"),cerrarModalProveedor:()=>cerrarModal("modalProveedor"),cerrarModalUsuario:()=>cerrarModal("modalUsuario"),cerrarModalVenta:()=>cerrarModal("modalVenta"),cerrarModalDetalleVenta:()=>cerrarModal("modalDetalleVenta"),cerrarModalMovimientos:()=>cerrarModal("modalMovimientos"),cerrarModalConfirmarVenta, cerrarModalAnularVenta});
+Object.assign(window,{mostrarSeccion,abrirModalProducto,editarProducto:abrirModalProducto,abrirModalCliente,editarCliente:abrirModalCliente,abrirModalProveedor,editarProveedor:abrirModalProveedor,abrirModalUsuario,editarUsuario:abrirModalUsuario,abrirModalVenta,quitarCarrito,cambiarCantidadCarrito,verDetalleVenta,cambiarPaginaVentas,cambiarPaginaReporte,imprimirComprobante,marcarAlertaLeida,anularVenta,confirmarVentaModal,confirmarAnulacionModal,aplicarFiltrosReporte,limpiarFiltrosReporte,filtroRapidoReporte,cerrarModalProducto:()=>cerrarModal("modalProducto"),cerrarModalCliente:()=>cerrarModal("modalCliente"),cerrarModalProveedor:()=>cerrarModal("modalProveedor"),cerrarModalUsuario:()=>cerrarModal("modalUsuario"),cerrarModalVenta:()=>cerrarModal("modalVenta"),cerrarModalDetalleVenta:()=>cerrarModal("modalDetalleVenta"),cerrarModalConfirmarVenta, cerrarModalAnularVenta});
 [["formProducto",guardarProducto],["formCliente",guardarCliente],["formProveedor",guardarProveedor],["formUsuario",guardarUsuario],["formVentaRapida",guardarVenta]].forEach(([id,fn])=>$(id)?.addEventListener("submit",fn));
 [["buscarProducto","input",filtrarProductos],["categoriaFiltro","change",filtrarProductos],["vencimientoFiltro","change",filtrarProductos],["buscarCliente","input",filtrarClientes],["buscarProveedor","input",filtrarProveedores],["buscarUsuario","input",filtrarUsuarios],["filtroVentaTexto","input",filtrarVentas],["filtroVentaFecha","change",filtrarVentas],["filtroVentaEstado","change",filtrarVentas],["filtroAlerta","change",renderAlertas]].forEach(([id,ev,fn])=>$(id)?.addEventListener(ev,fn));
 $("agregarProductoVenta")?.addEventListener("click",agregarAlCarrito);document.querySelectorAll(".menu-item").forEach(b=>b.addEventListener("click",()=>mostrarSeccion(b.dataset.section)));document.querySelectorAll(".modal").forEach(m=>{m.addEventListener("keydown",focusTrap);m.addEventListener("click",e=>{if(e.target===m)cerrarModal(m.id);});});document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".modal.show")&&cerrarModal(document.querySelector(".modal.show").id);});

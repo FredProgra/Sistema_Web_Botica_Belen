@@ -129,9 +129,6 @@
             <p class="subtitle">Registra y administra los medicamentos y productos de la Botica Belén.</p>
           </div>
           <div class="heading-actions">
-            <button class="secondary-button" type="button" data-admin-only onclick="abrirMovimientos()">
-              <i class="bi bi-arrow-left-right" aria-hidden="true"></i> Movimientos
-            </button>
             <button class="primary-button" type="button" onclick="abrirModalProducto()">
               <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
             </button>
@@ -796,42 +793,6 @@
           <button class="primary-button" type="submit">Guardar usuario</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Modal movimientos de inventario -->
-  <div id="modalMovimientos" class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModalMovimientos" aria-hidden="true">
-    <div class="modal-content modal-wide">
-      <div class="modal-heading">
-        <div>
-          <p class="eyebrow">INVENTARIO</p>
-          <h2 id="tituloModalMovimientos">Movimientos de inventario</h2>
-        </div>
-        <button class="close-button" type="button" aria-label="Cerrar movimientos de inventario" onclick="cerrarModalMovimientos()">×</button>
-      </div>
-      <p id="estadoMovimientos" class="table-status" role="status" aria-live="polite"></p>
-      <div class="table-wrap">
-        <table>
-          <caption class="visually-hidden">Movimientos de inventario registrados</caption>
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Producto</th>
-              <th scope="col">Tipo</th>
-              <th scope="col">Cantidad</th>
-              <th scope="col">Stock</th>
-              <th scope="col">Usuario</th>
-              <th scope="col">Operación</th>
-            </tr>
-          </thead>
-          <tbody id="tablaMovimientos">
-            <tr><td colspan="7" class="empty-row">Cargando movimientos…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="secondary-button" onclick="cerrarModalMovimientos()">Cerrar</button>
-      </div>
     </div>
   </div>
 

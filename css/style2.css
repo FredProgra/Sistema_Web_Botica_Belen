@@ -204,10 +204,6 @@ tbody tr:hover { background: #fafbff; }
 .expiry-bad { color: #b42318; font-weight: 700; }
 .expiry-soon { color: #9a5b00; font-weight: 700; }
 
-/* Modal amplio para historial de movimientos */
-.modal-wide { width: min(100%, 920px); }
-.modal-wide .table-wrap { overflow-x: auto; }
-
 /* Comprobante interno: solo visible al imprimir */
 .receipt-only { display: none; }
 .receipt-note { margin: 2px 0 0; font-size: 0.625rem; letter-spacing: .4px; text-transform: uppercase; }
