@@ -1,5 +1,5 @@
 import { auth, db } from "../config/firebase-config.js?v=2.3.4";
-import { collection, doc, getDoc, getDocs, orderBy, query, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { collection, doc, getDocs, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { agruparItems, errorDominio, estadoActivo, huellaVenta, idValido, texto, validarProductoVenta } from "../domain/operaciones.js?v=2.3.4";
 import { actualizarAlertaEnTransaccion } from "./FirestoreUtils.js?v=2.3.4";
 
@@ -7,8 +7,11 @@ const ventasRef = collection(db, "ventas");
 const fechaEnMs = valor => typeof valor?.toDate === "function" ? valor.toDate().getTime() : new Date(valor || 0).getTime();
 
 export class VentasService {
-  async listar() {
-    const snap = await getDocs(query(ventasRef, orderBy("fecha", "desc")));
+  async listar(todas = false) {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw errorDominio("unauthenticated", "Inicie sesión.");
+    const consulta = todas ? ventasRef : query(ventasRef, where("vendedorId", "==", uid));
+    const snap = await getDocs(consulta);
     return snap.docs.map(d => ({id:d.id,...d.data()})).sort((a,b)=>fechaEnMs(b.fecha)-fechaEnMs(a.fecha));
   }
 
@@ -18,16 +21,6 @@ export class VentasService {
     if(!idValido(clave)||(clienteId&&!idValido(clienteId))||!["Efectivo","Yape / Plin","Tarjeta"].includes(metodoPago))throw errorDominio("invalid-argument","Venta incompleta.");
     const items=agruparItems(datos.items),huella=huellaVenta({items,clienteId,metodoPago}),ventaRef=doc(db,"ventas",clave);
     const contadorRef=doc(db,"contadores","ventas");
-    // Considera también las ventas históricas que no tenían correlativo visible.
-    let baseInicial=0;
-    try {
-      const ventasSnap=await getDocs(collection(db,"ventas"));
-      baseInicial=ventasSnap.size;
-      for(const d of ventasSnap.docs){
-        const m=String(d.data()?.codigo||"").match(/^V-venta-(\d+)$/i);
-        if(m)baseInicial=Math.max(baseInicial,Number(m[1]));
-      }
-    } catch {}
     return runTransaction(db,async tx=>{
       const previa=await tx.get(ventaRef);
       const perfilSnap=await tx.get(doc(db,"usuario",uid));
@@ -55,12 +48,12 @@ export class VentasService {
         actualizarAlertaEnTransaccion(tx,snap.id,productoNuevo,alertaSnaps[i]);
       });
       // Correlativo seguro
-      const ultimoActual=Math.max(contadorSnap.exists()?Number(contadorSnap.data().ultimo||0):0,baseInicial);
+      const ultimoActual=contadorSnap.exists()?Number(contadorSnap.data().ultimo||0):0;
       const siguiente=ultimoActual+1;
       const codigo=`V-venta-${String(siguiente).padStart(3,"0")}`;
-      tx.set(contadorRef,{ultimo:siguiente,actualizadoEn:serverTimestamp()},{merge:true});
+      tx.set(contadorRef,{ultimo:siguiente,ultimaVentaId:clave,actualizadoEn:serverTimestamp()},{merge:true});
       const totalFinal=Number(total.toFixed(2));
-      tx.set(ventaRef,{codigo,items:detalle,total:totalFinal,clienteId,clienteNombre:clienteSnap?`${clienteSnap.data().nombre} ${clienteSnap.data().apellido}`:"Público general",metodoPago,huella,vendedorId:uid,vendedor:perfil.nombre,estado:"Confirmada",fecha:serverTimestamp()});
+      tx.set(ventaRef,{numero:siguiente,codigo,items:detalle,total:totalFinal,clienteId,clienteNombre:clienteSnap?`${clienteSnap.data().nombre} ${clienteSnap.data().apellido}`:"Público general",metodoPago,huella,vendedorId:uid,vendedor:perfil.nombre,estado:"Confirmada",fecha:serverTimestamp()});
       return{id:clave,codigo,total:totalFinal};
     });
   }

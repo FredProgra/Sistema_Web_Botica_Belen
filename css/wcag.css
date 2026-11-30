@@ -354,3 +354,29 @@ body.wcag-high-contrast #reportes .category-item {
 body.wcag-high-contrast #reportes .text-muted {
   color: #fff !important;
 }
+
+body.wcag-high-contrast .expiry-bad,
+body.wcag-high-contrast .expiry-soon {
+  color: #ffff00 !important;
+}
+
+body.wcag-high-contrast .product-sub {
+  color: #ffffff !important;
+}
+
+/* Formularios Bootstrap en alto contraste */
+body.wcag-high-contrast .input-group-text,
+body.wcag-high-contrast .form-control {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+body.wcag-high-contrast ::placeholder {
+  color: #d9d9d9 !important;
+  opacity: 1;
+}
+
+body.wcag-high-contrast .text-muted {
+  color: #ffffff !important;
+}

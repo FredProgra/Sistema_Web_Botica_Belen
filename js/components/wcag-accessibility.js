@@ -1,11 +1,4 @@
-/**
- * Botica Belén - WCAG 2.1 AA Accessibility Module
- * Soporta:
- * - Modo Alto Contraste (ratio > 7:1)
- * - Tamaño de fuente dinámico accesible (A-, Normal, A+)
- * - Navegación visible por teclado (:focus-visible)
- * - Persistencia en localStorage
- */
+// Accesibilidad
 
 (function () {
   const FONT_KEY = "botica_font_size";
@@ -15,7 +8,13 @@
   let isHighContrast = localStorage.getItem(CONTRAST_KEY) === "true";
 
   function applySettings() {
-    document.documentElement.style.fontSize = `${currentFontSize}px`;
+    // Solo fijamos un tamaño si el usuario lo cambió; en 16 px respetamos
+    // el tamaño de fuente configurado en el navegador.
+    if (currentFontSize === 16) {
+      document.documentElement.style.removeProperty("font-size");
+    } else {
+      document.documentElement.style.fontSize = `${currentFontSize}px`;
+    }
     if (isHighContrast) {
       document.body.classList.add("wcag-high-contrast");
     } else {
@@ -44,7 +43,6 @@
     document.dispatchEvent(new Event("botica:contraste-cambiado"));
   };
 
-  // Inyectar Barra de Accesibilidad si no existe
   function inyectarBarraAccesibilidad() {
     if (document.getElementById("wcag-toolbar")) return;
 
@@ -66,7 +64,7 @@
       </div>
     `;
 
-    document.body.insertBefore(bar, document.body.firstChild);
+    document.body.insertBefore(bar, document.querySelector(".skip-link")?.nextSibling || document.body.firstChild);
   }
 
   if (document.readyState === "loading" && !document.body) {
