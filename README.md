@@ -1,27 +1,207 @@
-# Botica Belén
+# 🏥 BOTICA BELÉN
+### Sistema Web de Gestión, Ventas e Inventario Farmacéutico
 
-## Descripción del proyecto
+---
 
-Botica Belén es un sistema web de gestión e inventario desarrollado para mejorar el control de productos, ventas, clientes y proveedores de la Botica Belén, ubicada en el distrito de Comas, Lima.
+## 📌 Descripción del proyecto
 
-El sistema tiene como objetivo optimizar el registro y la consulta de información, facilitar el control de existencias y reducir los errores en los procesos de venta mediante una interfaz sencilla, intuitiva, responsive y accesible.
+Botica Belén es un sistema web de gestión e inventario desarrollado con el propósito de mejorar y optimizar los procesos administrativos y comerciales de una botica ubicada en el distrito de Comas, Lima, Perú.
 
-## Funcionalidades principales
+El proyecto busca ofrecer una herramienta tecnológica que permita administrar de manera organizada la información de productos farmacéuticos, controlar las existencias, registrar las ventas y gestionar los datos de clientes y proveedores.
 
-- Gestión de productos e inventario.
-- Registro de ventas.
-- Gestión de clientes y proveedores.
-- Administración de usuarios y roles.
-- Reportes y gráficos de ventas.
-- Alertas de stock.
-- Herramientas de accesibilidad.
+Mediante una interfaz intuitiva, moderna y adaptable a diferentes dispositivos, el sistema facilita el acceso a la información y permite realizar las operaciones principales del negocio de una manera más rápida, ordenada y eficiente.
 
-## Tecnologías utilizadas
+Además, incorpora herramientas de visualización de información, reportes y alertas que contribuyen al seguimiento de las actividades comerciales y al control del inventario.
 
-- HTML5.
-- CSS3.
-- JavaScript.
-- Bootstrap.
-- Bootstrap Icons.
-- Chart.js.
+## 🎯 Objetivo general
+
+Desarrollar e implementar un sistema web para la gestión de la Botica Belén que permita optimizar el control de inventario, ventas, clientes, proveedores y usuarios, mejorando la organización de la información y reduciendo los errores en los procesos administrativos y comerciales.
+
+## 🎯 Objetivos específicos
+
+- Automatizar el registro y la administración de productos farmacéuticos.
+- Facilitar el control de las existencias disponibles en el inventario.
+- Optimizar el proceso de registro y consulta de ventas.
+- Organizar la información de clientes y proveedores.
+- Gestionar los usuarios y sus respectivos roles de acceso.
+- Generar reportes y gráficos para facilitar el análisis de las ventas.
+- Implementar alertas que permitan identificar productos con bajo stock.
+- Proporcionar una interfaz sencilla, intuitiva y accesible.
+
+## ⚠️ Problemática identificada
+
+La administración de una botica requiere mantener un control constante de los productos, las ventas, los proveedores y las existencias disponibles. Cuando estos procesos se realizan de manera manual o mediante herramientas poco integradas, pueden presentarse dificultades como:
+
+- Desorganización en el registro de productos.
+- Dificultad para conocer las existencias reales.
+- Demoras en la búsqueda de información.
+- Errores durante el registro de las ventas.
+- Falta de seguimiento de los movimientos comerciales.
+- Dificultad para elaborar reportes de manera rápida.
+- Riesgo de no identificar oportunamente los productos con bajo stock.
+
+Ante esta situación, surge la necesidad de implementar un sistema web que centralice la información y facilite la administración de las operaciones de Botica Belén.
+
+## 💻 Funcionalidades principales
+
+### 1. Gestión de productos e inventario
+- Registro de nuevos productos.
+- Consulta de información de los productos.
+- Actualización de datos registrados.
+- Control de las existencias disponibles.
+- Organización de los productos del inventario.
+- Identificación de productos con bajo stock.
+
+### 2. Registro y gestión de ventas
+- Registro de las operaciones de venta.
+- Consulta de información de las ventas realizadas.
+- Organización del historial de ventas.
+- Visualización de los importes correspondientes.
+- Facilita el seguimiento de las operaciones comerciales.
+
+### 3. Gestión de clientes
+- Registro de nuevos clientes.
+- Consulta de información.
+- Actualización de datos.
+- Organización de los registros de clientes.
+
+### 4. Gestión de proveedores
+- Registro de proveedores.
+- Administración de sus datos.
+- Consulta y actualización de información.
+- Organización de los proveedores relacionados con el negocio.
+
+### 5. Administración de usuarios y roles
+- Gestión de usuarios del sistema.
+- Organización de los accesos.
+- Administración de roles y permisos.
+- Control del acceso a las diferentes funciones según la configuración del sistema.
+
+### 6. Reportes y gráficos
+- Visualización de información comercial.
+- Presentación gráfica de datos.
+- Seguimiento de las ventas.
+- Consulta de información para apoyar la toma de decisiones.
+
+### 7. Alertas de inventario
+- Identificación de productos con existencias bajas.
+- Seguimiento de los niveles de stock.
+- Apoyo en la planificación de reposición de productos.
+
+### 8. Herramientas de accesibilidad
+- Interfaz organizada y fácil de utilizar.
+- Elementos visuales que facilitan la navegación.
+- Diseño adaptable a diferentes tamaños de pantalla.
+
+## 🛠️ Tecnologías utilizadas
+
+El sistema utiliza diferentes tecnologías para desarrollar la interfaz, gestionar la información y presentar los datos.
+
+| Tecnología | Descripción |
+|---|---|
+| HTML5 | Estructura y organización del contenido web. |
+| CSS3 | Diseño visual y estilos de la aplicación. |
+| JavaScript | Funcionalidad e interactividad del sistema. |
+| Bootstrap | Diseño adaptable y componentes de interfaz. |
+| Bootstrap Icons | Iconografía para los elementos visuales. |
+| Chart.js | Elaboración de gráficos y visualización de datos. |
+| Firebase | Servicios para la gestión de información y conexión con la base de datos. |
+| Firestore | Almacenamiento y consulta de información. |
+
+## 🏗️ Estructura del proyecto
+
+El proyecto está organizado en diferentes carpetas para facilitar la administración y el mantenimiento de sus archivos.
+
+COLOCAR CAPTURA 
+
+*Nota: esta estructura es referencial y debe ajustarse a los nombres y archivos reales del repositorio.*
+
+## ⚙️ Funcionamiento general del sistema
+
+El sistema permite gestionar diferentes procesos de la botica desde una plataforma web centralizada.
+
+El flujo general de trabajo comprende:
+
+1. Acceso al sistema mediante la interfaz web.
+2. Ingreso a los módulos disponibles según el usuario.
+3. Registro y consulta de productos del inventario.
+4. Administración de clientes y proveedores.
+5. Registro y seguimiento de las ventas.
+6. Consulta de reportes y gráficos.
+7. Supervisión de las existencias mediante alertas.
+
+## 📥 Instalación y ejecución
+
+Para ejecutar el proyecto de manera local, se pueden seguir estos pasos:
+
+1. Clonar el repositorio:
+
+```bash
+git clone https://github.com/FredProgra/Sistema_Web_Botica_Belen.git
+```
+
+
+## 🌐 Base de datos
+
+El proyecto utiliza Firebase y Firestore como servicios para gestionar y almacenar información.
+
+La conexión con estos servicios permite trabajar con los datos necesarios para los diferentes módulos del sistema, según la configuración implementada en el proyecto.
+
+## 📱 Diseño e interfaz
+
+El sistema está orientado a ofrecer una experiencia de uso sencilla y organizada.
+
+Entre sus características de presentación se consideran:
+
+- Navegación organizada por módulos.
+- Distribución clara de la información.
+- Formularios para el registro de datos.
+- Tablas para consultar información.
+- Elementos visuales para representar estadísticas.
+- Diseño adaptable a diferentes dispositivos.
+
+## 🚀 Beneficios del sistema
+
+- Mejora la organización de la información de la botica.
+- Facilita el control de los productos disponibles.
+- Optimiza el registro y consulta de ventas.
+- Reduce las tareas manuales repetitivas.
+- Permite acceder a información de manera más rápida.
+- Facilita el seguimiento de las operaciones comerciales.
+- Contribuye a una mejor administración del negocio.
+
+## 🔮 Mejoras futuras
+
+Como parte de la evolución del proyecto, se consideran las siguientes posibilidades:
+
+- Mejorar el diseño visual de todos los módulos.
+- Incorporar un panel principal con indicadores de gestión.
+- Ampliar las alertas de inventario y vencimiento de productos.
+- Mejorar los filtros de búsqueda.
+- Incorporar opciones adicionales de exportación de reportes.
+- Optimizar la experiencia en dispositivos móviles.
+- Fortalecer la administración de permisos de usuarios.
+- Mejorar los procesos de respaldo y seguridad de la información.
+
+## 👥 Equipo de desarrollo
+
+**Proyecto:** Sistema Web de Gestión de Botica Belén.
+
+**Organización:** Botica Belén.
+
+**Ubicación:** Comas, Lima, Perú.
+
+**Repositorio:** [Sistema Web Botica Belén](https://github.com/FredProgra/Sistema_Web_Botica_Belen)
+
+## 📚 Conclusiones
+
+El desarrollo del Sistema Web de Botica Belén representa una alternativa tecnológica para mejorar la gestión de las operaciones de una botica.
+
+La implementación de herramientas para administrar productos, ventas, clientes, proveedores y usuarios permite centralizar la información y facilitar diferentes actividades administrativas.
+
+Asimismo, el uso de tecnologías web y servicios de almacenamiento en la nube contribuye a construir una solución organizada, accesible y preparada para futuras mejoras.
+
+## 📄 Licencia
+
+Proyecto desarrollado con fines académicos y de aplicación tecnológica para la gestión de Botica Belén.
 
