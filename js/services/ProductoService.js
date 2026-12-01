@@ -1,10 +1,10 @@
-import { db } from "../config/firebase-config.js?v=2.3.4";
-import { collection, doc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { validarProducto } from "../utils/validaciones.js?v=2.3.4";
-import { claveUnica, errorDominio } from "../domain/operaciones.js?v=2.3.4";
-import { actualizarAlertaEnTransaccion } from "./FirestoreUtils.js?v=2.3.4";
+import { db } from "../config/firebase-config.js?v=2.4.1";
+import { collection, doc, getDocs, limit, query, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { validarProducto } from "../utils/validaciones.js?v=2.4.1";
+import { claveUnica, errorDominio } from "../domain/operaciones.js?v=2.4.1";
+import { actualizarAlertaEnTransaccion } from "./FirestoreUtils.js?v=2.4.1";
 export class ProductoService {
-  async listar(){const snap=await getDocs(collection(db,"producto"));return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"));}
+  async listar(){const snap=await getDocs(query(collection(db,"producto"),limit(1000)));return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),"es"));}
   async guardar(datos,id=null){
     const limpio=validarProducto(datos), ref=id?doc(db,"producto",id):doc(collection(db,"producto"));
     const reservaRef=doc(db,"unicos",claveUnica("producto",limpio.codigo));

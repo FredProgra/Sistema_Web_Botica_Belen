@@ -1,4 +1,4 @@
-import { auth, authReady, db } from "../config/firebase-config.js?v=2.3.4";
+import { auth, authReady, db } from "../config/firebase-config.js?v=2.4.1";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -32,7 +32,10 @@ export class AuthService {
     return onAuthStateChanged(auth, async user => {
       if (!user) return callback(null);
       try { callback(await this.obtenerPerfilValido(user)); }
-      catch { await this.cerrarSesion(); callback(null); }
+      catch (error) {
+        try { sessionStorage.setItem("botica_auth_error", error?.message || "La sesión ya no es válida."); } catch {}
+        await this.cerrarSesion(); callback(null);
+      }
     });
   }
 

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Sistema web de gestión e inventario para Botica Belén.",
   "scripts": {
+    "test": "node --test",
     "deploy": "firebase deploy --only firestore:rules,firestore:indexes"
   },
   "keywords": [],

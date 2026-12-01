@@ -141,6 +141,22 @@ tbody tr:hover { background: #fafbff; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 .secondary-button { border: 1px solid #dce2ee; border-radius: 8px; padding: 10px 16px; background: white; color: #647087; font-size: 0.75rem; font-weight: 600; }
+.quantity-stepper { display: inline-flex; align-items: stretch; border: 1px solid #cfd6e4; border-radius: 8px; overflow: hidden; background: #fff; }
+.quantity-stepper .cart-quantity { width: 64px; min-width: 0; border: 0; border-inline: 1px solid #cfd6e4; border-radius: 0; text-align: center; }
+.sale-quantity-stepper { width: 100%; }
+.sale-quantity-stepper #ventaCantidad { flex: 1; min-width: 0; width: 100%; border: 0; border-inline: 1px solid #cfd6e4; border-radius: 0; text-align: center; }
+.inventory-quantity-stepper { width: 100%; }
+.inventory-quantity-stepper input { flex: 1; min-width: 0; width: 100%; border: 0; border-inline: 1px solid #cfd6e4; border-radius: 0; text-align: center; }
+.quantity-stepper input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.quantity-stepper input[type="number"]::-webkit-inner-spin-button,
+.quantity-stepper input[type="number"]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+.quantity-button { min-width: 36px; border: 0; background: #f4f6fa; color: var(--ink); font-size: 1rem; font-weight: 800; }
+.quantity-button:hover, .quantity-button:focus-visible { background: #e6ebf4; }
+.stock-warning-modal { width: min(100%, 480px); }
+.stock-warning-details { display: grid; gap: 10px; margin: 18px 0; }
+.stock-warning-details div { display: flex; justify-content: space-between; gap: 18px; padding: 10px 12px; border-radius: 8px; background: #fff7e6; }
+.stock-warning-details dt { color: var(--muted); font-weight: 700; }
+.stock-warning-details dd { margin: 0; color: var(--ink); font-weight: 800; text-align: right; }
 .sale-detail-modal { width: min(100%, 760px); }
 .sale-detail-heading-actions { display: flex; align-items: center; gap: 12px; }
 .sale-detail-code { margin: 5px 0 0; color: var(--muted); font-size: 0.75rem; font-weight: 700; letter-spacing: .3px; }
@@ -222,13 +238,21 @@ tbody tr:hover { background: #fafbff; }
 
 /* Impresión del comprobante interno de venta */
 @media print {
-  body.printing-receipt > * { visibility: hidden !important; }
-  body.printing-receipt .modal.show { visibility: visible !important; display: block !important; position: static !important; background: #fff !important; padding: 0 !important; }
-  body.printing-receipt .modal.show .modal-content { visibility: visible !important; display: block !important; width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
-  body.printing-receipt .modal.show .modal-content * { visibility: visible !important; }
+  @page { size: A4; margin: 12mm; }
+  body.printing-receipt > :not(#modalDetalleVenta) { display: none !important; }
+  body.printing-receipt #modalDetalleVenta { display: block !important; position: static !important; width: auto !important; height: auto !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
+  body.printing-receipt #modalDetalleVenta .modal-content { display: block !important; width: 100% !important; max-width: none !important; max-height: none !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
   body.printing-receipt .receipt-only { display: block !important; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid #000; text-align: center; }
   body.printing-receipt .receipt-only h3 { margin: 0; font-size: 1.125rem; }
   body.printing-receipt .receipt-only p { margin: 4px 0 0; }
   body.printing-receipt .modal-actions, body.printing-receipt .close-button { display: none !important; }
   body.printing-receipt .sale-detail-modal { border: 0 !important; }
+  body.printing-receipt .sale-detail-heading { display: flex !important; flex-direction: row !important; }
+  body.printing-receipt .sale-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.printing-receipt .sale-detail-table { display: table !important; width: 100% !important; table-layout: auto; }
+  body.printing-receipt .sale-detail-table thead { display: table-header-group !important; position: static !important; width: auto !important; height: auto !important; overflow: visible !important; clip: auto !important; white-space: normal !important; }
+  body.printing-receipt .sale-detail-table tbody { display: table-row-group !important; }
+  body.printing-receipt .sale-detail-table tr { display: table-row !important; padding: 0 !important; border: 0 !important; }
+  body.printing-receipt .sale-detail-table th, body.printing-receipt .sale-detail-table td { display: table-cell !important; width: auto !important; padding: 10px 12px !important; border-bottom: 1px solid #edf0f6 !important; }
+  body.printing-receipt .sale-detail-table td::before { content: none !important; }
 }

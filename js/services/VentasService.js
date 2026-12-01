@@ -1,7 +1,7 @@
-import { auth, db } from "../config/firebase-config.js?v=2.3.4";
-import { collection, doc, getDocs, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { agruparItems, errorDominio, estadoActivo, huellaVenta, idValido, texto, validarProductoVenta } from "../domain/operaciones.js?v=2.3.4";
-import { actualizarAlertaEnTransaccion } from "./FirestoreUtils.js?v=2.3.4";
+import { auth, db } from "../config/firebase-config.js?v=2.4.1";
+import { collection, doc, getDocs, limit, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { agruparItems, errorDominio, estadoActivo, huellaVenta, idValido, texto, validarProductoVenta } from "../domain/operaciones.js?v=2.4.1";
+import { actualizarAlertaEnTransaccion } from "./FirestoreUtils.js?v=2.4.1";
 
 const ventasRef = collection(db, "ventas");
 const fechaEnMs = valor => typeof valor?.toDate === "function" ? valor.toDate().getTime() : new Date(valor || 0).getTime();
@@ -10,7 +10,7 @@ export class VentasService {
   async listar(todas = false) {
     const uid = auth.currentUser?.uid;
     if (!uid) throw errorDominio("unauthenticated", "Inicie sesión.");
-    const consulta = todas ? ventasRef : query(ventasRef, where("vendedorId", "==", uid));
+    const consulta = todas ? query(ventasRef, limit(1000)) : query(ventasRef, where("vendedorId", "==", uid), limit(1000));
     const snap = await getDocs(consulta);
     return snap.docs.map(d => ({id:d.id,...d.data()})).sort((a,b)=>fechaEnMs(b.fecha)-fechaEnMs(a.fecha));
   }

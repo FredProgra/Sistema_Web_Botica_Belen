@@ -139,14 +139,28 @@ service cloud.firestore {
 
     match /alertas/{id} {
       allow read: if active();
-      allow create, update: if active()
+      allow create: if active()
+        && request.resource.data.keys().hasAll(['productoId','productoNombre','stock','stockMinimo','tipo','estado','leida','fecha'])
+        && request.resource.data.keys().hasOnly(['productoId','productoNombre','stock','stockMinimo','tipo','estado','leida','fecha'])
+        && request.resource.data.leida == false
+        && request.resource.data.fecha == request.time
+        && request.resource.data.productoId == id
+        && request.resource.data.stock == getAfter(/databases/$(database)/documents/producto/$(id)).data.stock
+        && request.resource.data.stockMinimo == int(getAfter(/databases/$(database)/documents/producto/$(id)).data.get('stockMinimo', 0))
+        && request.resource.data.productoNombre == getAfter(/databases/$(database)/documents/producto/$(id)).data.nombre
+        && request.resource.data.estado == 'Pendiente'
+        && request.resource.data.tipo == (request.resource.data.stock == 0 ? 'Agotado' : 'Stock bajo');
+      allow update: if active()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['productoNombre','stock','stockMinimo','tipo','estado','leida','fecha','fechaResolucion'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasAny(['productoNombre','stock','stockMinimo','tipo','estado','fecha','fechaResolucion'])
         && request.resource.data.productoId == id
         && request.resource.data.stock == getAfter(/databases/$(database)/documents/producto/$(id)).data.stock
         && request.resource.data.stockMinimo == int(getAfter(/databases/$(database)/documents/producto/$(id)).data.get('stockMinimo', 0))
         && request.resource.data.productoNombre == getAfter(/databases/$(database)/documents/producto/$(id)).data.nombre
         && request.resource.data.estado in ['Pendiente','Resuelta']
         && request.resource.data.estado == ((getAfter(/databases/$(database)/documents/producto/$(id)).data.estado == 'Activo' && request.resource.data.stock <= request.resource.data.stockMinimo) ? 'Pendiente' : 'Resuelta')
-        && (request.resource.data.estado == 'Resuelta' || request.resource.data.tipo == (request.resource.data.stock == 0 ? 'Agotado' : 'Stock bajo'));
+        && (request.resource.data.estado == 'Resuelta' || request.resource.data.tipo == (request.resource.data.stock == 0 ? 'Agotado' : 'Stock bajo'))
+        && (request.resource.data.estado == 'Pendiente' || request.resource.data.fechaResolucion == request.time);
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leida','fechaLectura'])
         && request.resource.data.leida == true && request.resource.data.fechaLectura == request.time;

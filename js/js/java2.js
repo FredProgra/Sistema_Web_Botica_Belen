@@ -1,11 +1,11 @@
-import { db } from "../config/firebase-config.js?v=2.3.4";
-import { AuthService } from "../services/AuthService.js?v=2.3.4";
-import { ProductoService } from "../services/ProductoService.js?v=2.3.4";
-import { ClienteService } from "../services/ClienteService.js?v=2.3.4";
-import { ProveedorService } from "../services/ProveedorService.js?v=2.3.4";
-import { UsuarioService } from "../services/UsuarioService.js?v=2.3.4";
-import { VentasService } from "../services/VentasService.js?v=2.3.4";
-import { collection, doc, getDocs, orderBy, query, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { db } from "../config/firebase-config.js?v=2.4.1";
+import { AuthService } from "../services/AuthService.js?v=2.4.1";
+import { ProductoService } from "../services/ProductoService.js?v=2.4.1";
+import { ClienteService } from "../services/ClienteService.js?v=2.4.1";
+import { ProveedorService } from "../services/ProveedorService.js?v=2.4.1";
+import { UsuarioService } from "../services/UsuarioService.js?v=2.4.1";
+import { VentasService } from "../services/VentasService.js?v=2.4.1";
+import { collection, doc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const servicios = { auth:new AuthService(), productos:new ProductoService(), clientes:new ClienteService(), proveedores:new ProveedorService(), usuarios:new UsuarioService(), ventas:new VentasService() };
@@ -46,6 +46,7 @@ function vencimientoInfo(p){const dias=diasHastaVencer(p?.fechaVencimiento),fech
 function renderProductos(lista){$("tablaProductos").innerHTML=lista.length?lista.map(p=>{const v=vencimientoInfo(p);return `<tr><td>${escapar(p.codigo)}</td><td><span class="product-name">${escapar(p.nombre)}</span>${p.lote?`<small class="product-sub">Lote ${escapar(p.lote)}</small>`:""}</td><td>${escapar(p.categoria)}</td><td>${Number(p.stock)}</td><td>${Number(p.stockMinimo||0)}</td><td>${dinero(p.precio)}</td><td><span class="${v.clase}">${escapar(v.txt)}</span></td><td>${estadoHtml(p.estado)}</td><td>${esAdmin()?`<button class="action-button edit-button" type="button" title="Editar" aria-label="Editar ${escapar(p.nombre)}" data-action="editarProducto" data-id="${escapar(p.id)}"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>`:"Solo consulta"}</td></tr>`;}).join(""):'<tr><td colspan="9" class="empty-row">No hay productos registrados.</td></tr>';actualizarContador("estadoProductos",lista.length,productos.length,"producto","productos");}
 function filtrarProductos(){const t=$("buscarProducto").value.toLowerCase(),c=$("categoriaFiltro").value,v=$("vencimientoFiltro").value;renderProductos(productos.filter(p=>{const dias=diasHastaVencer(p.fechaVencimiento);return (!t||`${p.codigo} ${p.nombre}`.toLowerCase().includes(t))&&(!c||p.categoria===c)&&(!v||(v==="vencidos"&&dias!==null&&dias<0)||(v==="proximos"&&dias!==null&&dias>=0&&dias<=30)||(v==="sin-dato"&&dias===null));}));}
 function abrirModalProducto(id=""){if(!esAdmin())return notificar("Acceso restringido.","danger");const p=productos.find(x=>x.id===id);stockOriginalEdicion=p?.stock??null;$("formProducto").reset();$("productoId").value=id;$("tituloModalProducto").textContent=p?"Editar producto":"Nuevo producto";for(const campo of ["codigo","categoria","stock","stockMinimo","precioCompra","precio","lote","fechaVencimiento"]){$(campo).value=p?.[campo]??"";}$("nombreProducto").value=p?.nombre||"";$("estadoProducto").value=p?.estado||"Activo";$("errorProducto").textContent="";abrirModal("modalProducto");}
+function ajustarCampoEntero(id,delta){const input=$(id);if(!input)return;const minimo=Number(input.min||0),actual=Number(input.value);input.value=String(Math.max(minimo,(Number.isInteger(actual)?actual:minimo)+delta));input.dispatchEvent(new Event("change",{bubbles:true}));}
 async function guardarProducto(e){e.preventDefault();const b=e.submitter||e.currentTarget.querySelector('[type="submit"]');if(b.disabled)return;b.disabled=true;try{const id=$("productoId").value;await servicios.productos.guardar({codigo:$("codigo").value,nombre:$("nombreProducto").value,categoria:$("categoria").value,stock:$("stock").value,stockOriginal:stockOriginalEdicion,stockMinimo:$("stockMinimo").value,precioCompra:$("precioCompra").value,precio:$("precio").value,lote:$("lote").value,fechaVencimiento:$("fechaVencimiento").value,estado:$("estadoProducto").value},id||null);cerrarModal("modalProducto");notificar("Producto guardado correctamente.");try{await cargarProductos();}catch{notificar("Registro guardado. Actualice la página para consultar los datos.","warning");}}catch(err){errorFormulario("errorProducto",err);}finally{b.disabled=false;}}
 
 async function cargarClientes(){clientes=await servicios.clientes.listar();renderClientes(clientes);actualizarSelects();}
@@ -69,9 +70,12 @@ async function guardarUsuario(e){e.preventDefault();const b=e.submitter||e.curre
 function actualizarSelects(){$("ventaProductoSelect").innerHTML='<option value="">Seleccione un producto</option>'+productos.filter(p=>p.estado==="Activo"&&Number(p.stock)>0).map(p=>`<option value="${escapar(p.id)}">${escapar(p.nombre)} · stock ${p.stock} · ${dinero(p.precio)}</option>`).join("");$("ventaClienteSelect").innerHTML='<option value="">Público general</option>'+clientes.filter(c=>c.estado==="Activo").map(c=>`<option value="${escapar(c.id)}">${escapar(c.nombre)} ${escapar(c.apellido)}</option>`).join("");}
 function bloquearEdicionVenta(bloqueada){["ventaProductoSelect","ventaCantidad","ventaMetodo","ventaClienteSelect","agregarProductoVenta"].forEach(id=>$(id).disabled=bloqueada);$("carritoVenta").querySelectorAll("input,button").forEach(el=>el.disabled=bloqueada);}
 function abrirModalVenta(){if(ventaPendiente){const d=JSON.parse(ventaPendiente.huella);$("formVentaRapida").reset();actualizarSelects();carrito=d.items.map(x=>{const p=productos.find(p=>p.id===x.productoId);return {...x,nombre:p?.nombre||x.productoId,precio:Number(p?.precio||0)};});$("ventaClienteSelect").value=d.clienteId||"";$("ventaMetodo").value=d.metodoPago;renderCarrito();bloquearEdicionVenta(true);notificar("Hay una venta pendiente de confirmar. Reintente la misma operación.","warning");abrirModal("modalVenta");return;}carrito=[];$("formVentaRapida").reset();renderCarrito();bloquearEdicionVenta(false);actualizarSelects();$("mensajeVentaRapida").textContent="";abrirModal("modalVenta");}
-function agregarAlCarrito(){const p=productos.find(x=>x.id===$("ventaProductoSelect").value),cantidad=Number($("ventaCantidad").value);if(!p||!Number.isInteger(cantidad)||cantidad<1)return notificar("Seleccione un producto y una cantidad válida.","warning");const actual=carrito.find(x=>x.productoId===p.id),totalCantidad=cantidad+(actual?.cantidad||0);if(totalCantidad>Number(p.stock))return notificar(`Solo hay ${p.stock} unidades disponibles.`,"warning");if(actual)actual.cantidad=totalCantidad;else carrito.push({productoId:p.id,nombre:p.nombre,cantidad,precio:Number(p.precio)});renderCarrito();}
-function renderCarrito(){$("carritoVenta").innerHTML=carrito.length?carrito.map((x,i)=>`<tr><td>${escapar(x.nombre)}</td><td><label class="visually-hidden" for="cantidad-carrito-${i}">Cantidad de ${escapar(x.nombre)}</label><input id="cantidad-carrito-${i}" class="cart-quantity" type="number" min="1" max="${productos.find(p=>p.id===x.productoId)?.stock||x.cantidad}" value="${x.cantidad}" onchange="cambiarCantidadCarrito(${i},this.value)"></td><td>${dinero(x.precio*x.cantidad)}</td><td><button type="button" class="action-button" aria-label="Retirar ${escapar(x.nombre)}" onclick="quitarCarrito(${i})"><i class="bi bi-trash" aria-hidden="true"></i></button></td></tr>`).join(""):'<tr><td colspan="4" class="empty-row">Agregue productos.</td></tr>';$("ventaTotalCalculado").textContent=dinero(carrito.reduce((s,x)=>s+x.precio*x.cantidad,0));}
-function cambiarCantidadCarrito(i,valor){const cantidad=Number(valor),stock=Number(productos.find(p=>p.id===carrito[i]?.productoId)?.stock||0);if(!Number.isInteger(cantidad)||cantidad<1||cantidad>stock){notificar(`Ingrese una cantidad entre 1 y ${stock}.`,"warning");return renderCarrito();}carrito[i].cantidad=cantidad;renderCarrito();}
+function ajustarCantidadVenta(delta){const input=$("ventaCantidad");const actual=Number(input.value);input.value=String(Math.max(1,(Number.isInteger(actual)?actual:1)+delta));}
+function mostrarStockInsuficiente(producto,solicitado,stock){$("stockInsuficienteProducto").textContent=producto||"Producto";$("stockInsuficienteSolicitado").textContent=String(solicitado);$("stockInsuficienteDisponible").textContent=String(stock);abrirModal("modalStockInsuficiente");}
+function agregarAlCarrito(){const p=productos.find(x=>x.id===$("ventaProductoSelect").value),cantidad=Number($("ventaCantidad").value);if(!p||!Number.isInteger(cantidad)||cantidad<1)return notificar("Seleccione un producto y una cantidad válida.","warning");const actual=carrito.find(x=>x.productoId===p.id),totalCantidad=cantidad+(actual?.cantidad||0),stock=Number(p.stock);if(totalCantidad>stock)return mostrarStockInsuficiente(p.nombre,totalCantidad,stock);if(actual)actual.cantidad=totalCantidad;else carrito.push({productoId:p.id,nombre:p.nombre,cantidad,precio:Number(p.precio)});renderCarrito();}
+function renderCarrito(){$("carritoVenta").innerHTML=carrito.length?carrito.map((x,i)=>`<tr><td>${escapar(x.nombre)}</td><td><div class="quantity-stepper"><button type="button" class="quantity-button" aria-label="Disminuir cantidad de ${escapar(x.nombre)}" onclick="ajustarCantidadCarrito(${i},-1)">−</button><label class="visually-hidden" for="cantidad-carrito-${i}">Cantidad de ${escapar(x.nombre)}</label><input id="cantidad-carrito-${i}" class="cart-quantity" type="number" min="1" max="${productos.find(p=>p.id===x.productoId)?.stock||x.cantidad}" value="${x.cantidad}" onchange="cambiarCantidadCarrito(${i},this.value)"><button type="button" class="quantity-button" aria-label="Aumentar cantidad de ${escapar(x.nombre)}" onclick="ajustarCantidadCarrito(${i},1)">+</button></div></td><td>${dinero(x.precio*x.cantidad)}</td><td><button type="button" class="action-button" aria-label="Retirar ${escapar(x.nombre)}" onclick="quitarCarrito(${i})"><i class="bi bi-trash" aria-hidden="true"></i></button></td></tr>`).join(""):'<tr><td colspan="4" class="empty-row">Agregue productos.</td></tr>';$("ventaTotalCalculado").textContent=dinero(carrito.reduce((s,x)=>s+x.precio*x.cantidad,0));}
+function cambiarCantidadCarrito(i,valor){const cantidad=Number(valor),producto=productos.find(p=>p.id===carrito[i]?.productoId),stock=Number(producto?.stock||0);if(!Number.isInteger(cantidad)||cantidad<1){notificar("La cantidad debe ser un número entero mayor o igual a 1.","warning");return renderCarrito();}if(cantidad>stock){mostrarStockInsuficiente(producto?.nombre||carrito[i]?.nombre,cantidad,stock);return renderCarrito();}carrito[i].cantidad=cantidad;renderCarrito();}
+function ajustarCantidadCarrito(i,delta){const actual=carrito[i];if(!actual)return;cambiarCantidadCarrito(i,actual.cantidad+delta);}
 function quitarCarrito(i){carrito.splice(i,1);renderCarrito();}
 let ventaConfirmacionPendiente=null, procesandoVentaConfirmacion=false;
 async function guardarVenta(e){
@@ -149,7 +153,7 @@ async function confirmarAnulacionModal(){
 }
 function cerrarModalAnularVenta(){if(procesandoAnulacion)return;ventaAnulacionPendiente=null;cerrarModal("modalAnularVenta");}
 
-async function cargarAlertas(){const snap=await getDocs(query(collection(db,"alertas"),orderBy("fecha","desc")));alertas=snap.docs.map(d=>({id:d.id,...d.data()}));renderAlertas();}
+async function cargarAlertas(){const snap=await getDocs(query(collection(db,"alertas"),orderBy("fecha","desc"),limit(1000)));alertas=snap.docs.map(d=>({id:d.id,...d.data()}));renderAlertas();}
 function renderAlertas(){
   const f=$("filtroAlerta").value,lista=alertas.filter(a=>!f||a.estado===f);
   $("tablaAlertas").innerHTML=lista.length?lista.map(a=>{
@@ -214,21 +218,44 @@ function renderTablaReporteVentas(){
 function cambiarPaginaReporte(delta){paginaReporte+=delta;renderTablaReporteVentas();}
 
 function imprimirComprobante(){
-  if(!$("modalDetalleVenta").classList.contains("show"))return;
-  document.body.classList.add("printing-receipt");
-  const limpiar=()=>document.body.classList.remove("printing-receipt");
-  window.addEventListener("afterprint",limpiar,{once:true});
-  window.print();
-  setTimeout(limpiar,1500);
+  const modal=$("modalDetalleVenta"),contenido=modal?.querySelector(".modal-content");
+  if(!modal?.classList.contains("show")||!contenido)return;
+  const copia=contenido.cloneNode(true);
+  copia.querySelectorAll(".modal-actions,.close-button").forEach(x=>x.remove());
+  copia.querySelector(".receipt-only")?.setAttribute("style","display:block");
+  const css=new URL("../../css/style2.css?v=2.4.1",import.meta.url).href;
+  const ventana=window.open("","_blank");
+  if(!ventana){
+    notificar("El navegador bloqueó la vista de impresión. Habilite las ventanas emergentes e inténtelo nuevamente.","warning");
+    return;
+  }
+  ventana.document.open();
+  ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobante ${escapar($("detalleVentaCodigo").textContent||"")}</title><link rel="stylesheet" href="${css}"><style>#modalDetalleVenta{flex-direction:column;align-items:center;overflow:auto}.print-toolbar{display:flex;width:min(100%,760px);justify-content:flex-end;margin-bottom:12px}@media print{.print-toolbar{display:none!important}}</style></head><body class="printing-receipt"><div id="modalDetalleVenta" class="modal show"><div class="print-toolbar"><button type="button" class="primary-button" onclick="window.print()">Imprimir o guardar como PDF</button></div>${copia.outerHTML}</div></body></html>`);
+  ventana.document.close();
+  ventana.addEventListener("load",()=>{ventana.focus();setTimeout(()=>ventana.print(),250);},{once:true});
 }
 
-async function iniciar(perfil){sesion=perfil;recuperarPendiente();aplicarPermisos();try{await Promise.all([cargarProductos(),cargarClientes(),cargarVentas(),cargarAlertas(),...(esAdmin()?[cargarUsuarios(),cargarProveedores()]:[])]);const solicitada=new URLSearchParams(location.search).get("seccion")||"inicio";mostrarSeccion(solicitada);}catch(err){notificar(`No se pudieron cargar los datos: ${err.message}`,"danger");}}
+async function iniciar(perfil){
+  sesion=perfil;recuperarPendiente();aplicarPermisos();
+  const modulos=[
+    ["productos",cargarProductos],
+    ["clientes",cargarClientes],
+    ["ventas",cargarVentas],
+    ["alertas",cargarAlertas],
+    ...(esAdmin()?[["usuarios",cargarUsuarios],["proveedores",cargarProveedores]]:[])
+  ];
+  const resultados=await Promise.allSettled(modulos.map(([,cargar])=>cargar()));
+  const fallidos=resultados.flatMap((resultado,i)=>resultado.status==="rejected"?[modulos[i][0]]:[]);
+  const solicitada=new URLSearchParams(location.search).get("seccion")||"inicio";
+  mostrarSeccion(solicitada);
+  if(fallidos.length)notificar(`No se pudieron cargar: ${fallidos.join(", ")}. Los demás módulos siguen disponibles.`,"warning");
+}
 servicios.auth.observarSesion(perfil=>perfil?iniciar(perfil):location.replace("/pages/login.html"));
 $("btn-cerrar-sesion")?.addEventListener("click",async e=>{e.preventDefault();await servicios.auth.cerrarSesion();location.replace("/pages/login.html");});
-Object.assign(window,{mostrarSeccion,abrirModalProducto,editarProducto:abrirModalProducto,abrirModalCliente,editarCliente:abrirModalCliente,abrirModalProveedor,editarProveedor:abrirModalProveedor,abrirModalUsuario,editarUsuario:abrirModalUsuario,abrirModalVenta,quitarCarrito,cambiarCantidadCarrito,verDetalleVenta,cambiarPaginaVentas,cambiarPaginaReporte,imprimirComprobante,marcarAlertaLeida,anularVenta,confirmarVentaModal,confirmarAnulacionModal,aplicarFiltrosReporte,limpiarFiltrosReporte,filtroRapidoReporte,cerrarModalProducto:()=>cerrarModal("modalProducto"),cerrarModalCliente:()=>cerrarModal("modalCliente"),cerrarModalProveedor:()=>cerrarModal("modalProveedor"),cerrarModalUsuario:()=>cerrarModal("modalUsuario"),cerrarModalVenta:()=>cerrarModal("modalVenta"),cerrarModalDetalleVenta:()=>cerrarModal("modalDetalleVenta"),cerrarModalConfirmarVenta, cerrarModalAnularVenta});
+Object.assign(window,{mostrarSeccion,abrirModalProducto,editarProducto:abrirModalProducto,ajustarCampoEntero,abrirModalCliente,editarCliente:abrirModalCliente,abrirModalProveedor,editarProveedor:abrirModalProveedor,abrirModalUsuario,editarUsuario:abrirModalUsuario,abrirModalVenta,ajustarCantidadVenta,quitarCarrito,cambiarCantidadCarrito,ajustarCantidadCarrito,verDetalleVenta,cambiarPaginaVentas,cambiarPaginaReporte,imprimirComprobante,marcarAlertaLeida,anularVenta,confirmarVentaModal,confirmarAnulacionModal,aplicarFiltrosReporte,limpiarFiltrosReporte,filtroRapidoReporte,cerrarModalProducto:()=>cerrarModal("modalProducto"),cerrarModalCliente:()=>cerrarModal("modalCliente"),cerrarModalProveedor:()=>cerrarModal("modalProveedor"),cerrarModalUsuario:()=>cerrarModal("modalUsuario"),cerrarModalVenta:()=>cerrarModal("modalVenta"),cerrarModalDetalleVenta:()=>cerrarModal("modalDetalleVenta"),cerrarModalStockInsuficiente:()=>cerrarModal("modalStockInsuficiente"),cerrarModalConfirmarVenta, cerrarModalAnularVenta});
 [["formProducto",guardarProducto],["formCliente",guardarCliente],["formProveedor",guardarProveedor],["formUsuario",guardarUsuario],["formVentaRapida",guardarVenta]].forEach(([id,fn])=>$(id)?.addEventListener("submit",fn));
 [["buscarProducto","input",filtrarProductos],["categoriaFiltro","change",filtrarProductos],["vencimientoFiltro","change",filtrarProductos],["buscarCliente","input",filtrarClientes],["buscarProveedor","input",filtrarProveedores],["buscarUsuario","input",filtrarUsuarios],["filtroVentaTexto","input",filtrarVentas],["filtroVentaFecha","change",filtrarVentas],["filtroVentaEstado","change",filtrarVentas],["filtroAlerta","change",renderAlertas]].forEach(([id,ev,fn])=>$(id)?.addEventListener(ev,fn));
-$("agregarProductoVenta")?.addEventListener("click",agregarAlCarrito);document.querySelectorAll(".menu-item").forEach(b=>b.addEventListener("click",()=>mostrarSeccion(b.dataset.section)));document.querySelectorAll(".modal").forEach(m=>{m.addEventListener("keydown",focusTrap);m.addEventListener("click",e=>{if(e.target===m)cerrarModal(m.id);});});document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".modal.show")&&cerrarModal(document.querySelector(".modal.show").id);});
+$("agregarProductoVenta")?.addEventListener("click",agregarAlCarrito);document.querySelectorAll(".menu-item").forEach(b=>b.addEventListener("click",()=>mostrarSeccion(b.dataset.section)));document.querySelectorAll(".modal").forEach(m=>{m.addEventListener("keydown",focusTrap);m.addEventListener("click",e=>{if(e.target===m)cerrarModal(m.id);});});document.addEventListener("keydown",e=>{if(e.key==="Escape"){const abiertos=document.querySelectorAll(".modal.show");const superior=abiertos[abiertos.length-1];if(superior)cerrarModal(superior.id);}});
 
 const accionesFilas={editarProducto:abrirModalProducto,editarCliente:abrirModalCliente,editarProveedor:abrirModalProveedor,editarUsuario:abrirModalUsuario,verDetalleVenta,anularVenta,marcarAlertaLeida};
 $("contenido-principal").addEventListener("click",e=>{const b=e.target.closest("[data-action][data-id]");if(b&&accionesFilas[b.dataset.action])accionesFilas[b.dataset.action](b.dataset.id);});
