@@ -134,18 +134,6 @@ El flujo general de trabajo comprende:
 
 *He aqui algunas funcionalidades destacables del programa*
 
-###  ** **:
-<img width="734" height="547" alt="image" src="https://github.com/user-attachments/assets/a4fe1883-5b20-4f29-9bf7-a6d5fa674266" />
-<img width="1049" height="510" alt="image" src="https://github.com/user-attachments/assets/1b2c8089-02dd-4159-bda4-7a273b7d4ac6" />
-
-###  ** **:
-<img width="1364" height="729" alt="image" src="https://github.com/user-attachments/assets/4c2fa681-90f7-4311-b6ee-4982d9a68314" />
-<img width="1310" height="209" alt="image" src="https://github.com/user-attachments/assets/a3d63c2e-0288-4447-b6e9-b895a7a64c6b" />
-
-### ** **:
-<img width="1365" height="725" alt="image" src="https://github.com/user-attachments/assets/b4fc8f42-f347-4ae4-abc0-64d084885219" />
-<img width="1358" height="566" alt="image" src="https://github.com/user-attachments/assets/abf15a81-880c-4821-ab40-de265bd86cbc" />
-
 ## 📥 Instalación y ejecución
 
 Para ejecutar el proyecto de manera local, se pueden seguir estos pasos:
