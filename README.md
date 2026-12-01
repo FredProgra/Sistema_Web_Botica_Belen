@@ -132,7 +132,35 @@ El flujo general de trabajo comprende:
 
 ## 🖼️ Interfaz del Sistema
 
-*He aqui algunas funcionalidades destacables del programa*
+A continuación, se presentan algunas de las principales interfaces del Sistema Web Botica Belén. Estas capturas muestran los módulos desarrollados para facilitar la administración, el control de inventario, la gestión de ventas y la supervisión de las operaciones del negocio.
+
+### 📦 1. Gestión de productos e inventario
+
+Este módulo permite visualizar y administrar los productos farmacéuticos registrados en el sistema. Presenta información como código, nombre del producto, categoría, cantidad disponible, stock mínimo, precio de venta, fecha de vencimiento y estado del producto.
+
+![Gestión de productos e inventario](img/capturas/inventario.png)
+
+### 📊 2. Reportes y rendimiento del negocio
+
+Esta interfaz presenta indicadores que permiten realizar un seguimiento de las operaciones comerciales. Muestra información como el total vendido, número de operaciones, productos vendidos, promedio por venta y productos con stock bajo. También permite filtrar los resultados por fechas y vendedor.
+
+![Reportes y rendimiento](img/capturas/reportes.png)
+
+### 👥 3. Administración de usuarios
+
+Este módulo permite administrar las cuentas de los usuarios del sistema. Presenta información como nombres, nombres de usuario, correos electrónicos, roles y estados, facilitando la organización y supervisión de los accesos.
+
+![Administración de usuarios](img/capturas/usuarios.png)
+
+### 🛒 4. Gestión de ventas
+
+Esta interfaz permite consultar y administrar el historial de ventas realizadas en la botica. Incluye datos como fecha, número de venta, cliente, vendedor, importe total, método de pago y estado de la operación. Además, dispone de opciones para consultar detalles y administrar los registros.
+
+![Gestión de ventas](img/capturas/ventas.png)
+
+---
+
+Estas interfaces evidencian la implementación de diferentes módulos que permiten centralizar la información y mejorar el control de las actividades comerciales y administrativas de Botica Belén.
 
 ## 📥 Instalación y ejecución
 
