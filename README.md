@@ -160,8 +160,6 @@ Esta interfaz permite consultar y administrar el historial de ventas realizadas 
 
 ---
 
-Estas interfaces evidencian la implementación de diferentes módulos que permiten centralizar la información y mejorar el control de las actividades comerciales y administrativas de Botica Belén.
-
 ## 📥 Instalación y ejecución
 
 Para ejecutar el proyecto de manera local, se pueden seguir estos pasos:
