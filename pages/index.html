@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
+  <meta name="description" content="Sistema web de gestión, ventas e inventario para Botica Belén.">
   <title>Botica Belén | Gestión e Inventario</title>
   <link rel="icon" type="image/png" href="../img/Botica_belen.png?v=2.4.1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -16,13 +17,13 @@
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
   <header class="header">
-    <a class="brand" href="/pages/index.html" aria-label="Botica Belén, inicio">
+    <a class="brand" href="index.html" aria-label="Botica Belén, inicio">
       <img src="../img/Botica_belen.png" alt="Logo de Botica Belén">
     </a>
     <div class="header-user">
       <span class="user-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
       <span id="nombreUsuarioActivo">Cargando…</span>
-      <a class="logout-link" href="/pages/login.html" id="btn-cerrar-sesion" aria-label="Cerrar sesión">
+      <a class="logout-link" href="login.html" id="btn-cerrar-sesion" aria-label="Salir (cerrar sesión)">
         <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
         <span class="logout-texto">Salir</span>
       </a>
@@ -66,7 +67,7 @@
         <div class="welcome-banner">
           <div>
             <p class="eyebrow">BOTICA BELÉN</p>
-            <h1 id="titulo-inicio">Bienvenido, <span id="saludoNombre">usuario</span></h1>
+            <h1 tabindex="-1" id="titulo-inicio">Bienvenido, <span id="saludoNombre">usuario</span></h1>
             <p>Administra productos, inventario, ventas y usuarios desde un solo lugar.</p>
           </div>
           <div class="banner-mark" aria-hidden="true"><i class="bi bi-capsule"></i></div>
@@ -125,7 +126,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">CONTROL DE PRODUCTOS</p>
-            <h1 id="titulo-inventario">Inventario de productos</h1>
+            <h1 tabindex="-1" id="titulo-inventario">Inventario de productos</h1>
             <p class="subtitle">Registra y administra los medicamentos y productos de la Botica Belén.</p>
           </div>
           <div class="heading-actions">
@@ -192,7 +193,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
-            <h1 id="titulo-usuarios">Gestión de usuarios</h1>
+            <h1 tabindex="-1" id="titulo-usuarios">Gestión de usuarios</h1>
             <p class="subtitle">Administra los perfiles, roles y estados del personal.</p>
           </div>
           <button id="nuevoUsuarioBtn" class="primary-button" type="button" onclick="abrirModalUsuario()">
@@ -234,7 +235,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
-            <h1 id="titulo-clientes">Gestión de clientes</h1>
+            <h1 tabindex="-1" id="titulo-clientes">Gestión de clientes</h1>
             <p class="subtitle">Registra los datos de contacto necesarios para la atención.</p>
           </div>
           <button class="primary-button" type="button" onclick="abrirModalCliente()">
@@ -277,7 +278,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">ADMINISTRACIÓN DEL SISTEMA</p>
-            <h1 id="titulo-proveedores">Gestión de proveedores</h1>
+            <h1 tabindex="-1" id="titulo-proveedores">Gestión de proveedores</h1>
             <p class="subtitle">Consulta y actualiza la información de abastecimiento.</p>
           </div>
           <div class="heading-actions">
@@ -321,7 +322,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">PUNTO DE VENTA FARMACÉUTICO</p>
-            <h1 id="titulo-ventas">Gestión de ventas</h1>
+            <h1 tabindex="-1" id="titulo-ventas">Gestión de ventas</h1>
             <p class="subtitle">Registra ventas en mostrador y consulta el historial en tiempo real.</p>
           </div>
           <button class="primary-button" type="button" onclick="abrirModalVenta()">
@@ -374,7 +375,7 @@
         <div class="page-heading">
           <div>
             <p class="eyebrow">ESTADÍSTICAS DEL NEGOCIO</p>
-            <h1 id="titulo-reportes">Reportes y rendimiento</h1>
+            <h1 tabindex="-1" id="titulo-reportes">Reportes y rendimiento</h1>
             <p class="subtitle">Indicadores clave de inventario y ventas confirmadas.</p>
           </div>
           <button class="secondary-button" type="button" onclick="window.print()">
@@ -417,7 +418,7 @@
           <div class="table-card-heading"><div><h2><i class="bi bi-people" aria-hidden="true"></i> Resumen por vendedor</h2></div></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Vendedor</th><th>Operaciones</th><th>Productos vendidos</th><th>Total</th><th>Promedio</th></tr></thead>
+              <thead><tr><th scope="col">Vendedor</th><th scope="col">Operaciones</th><th scope="col">Productos vendidos</th><th scope="col">Total</th><th scope="col">Promedio</th></tr></thead>
               <tbody id="tablaReporteVendedores"><tr><td colspan="5" class="empty-row">Sin datos.</td></tr></tbody>
             </table>
           </div>
@@ -427,7 +428,7 @@
           <div class="table-card-heading"><div><h2><i class="bi bi-clock-history" aria-hidden="true"></i> Historial de ventas del periodo</h2><p class="table-status" id="estadoReporteVentas" role="status" aria-live="polite"></p></div></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Fecha</th><th>Número</th><th>Vendedor</th><th>Cliente</th><th class="cell-right">Total</th><th>Estado</th><th>Acción</th></tr></thead>
+              <thead><tr><th scope="col">Fecha</th><th scope="col">Número</th><th scope="col">Vendedor</th><th scope="col">Cliente</th><th scope="col" class="cell-right">Total</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
               <tbody id="tablaReporteVentas"><tr><td colspan="7" class="empty-row">Sin datos.</td></tr></tbody>
             </table>
           </div>
@@ -444,7 +445,7 @@
         </div>
       </section>
       <section id="alertas" class="section hidden" aria-labelledby="titulo-alertas">
-        <div class="page-heading"><div><p class="eyebrow">CONTROL DE INVENTARIO</p><h1 id="titulo-alertas">Alertas de stock</h1><p class="subtitle">Productos agotados o en el nivel mínimo definido.</p></div></div>
+        <div class="page-heading"><div><p class="eyebrow">CONTROL DE INVENTARIO</p><h1 tabindex="-1" id="titulo-alertas">Alertas de stock</h1><p class="subtitle">Productos agotados o en el nivel mínimo definido.</p></div></div>
         <div class="toolbar"><div class="field"><label for="filtroAlerta">Filtrar alertas</label><select id="filtroAlerta"><option value="Pendiente">Pendientes</option><option value="Resuelta">Resueltas</option><option value="">Todas</option></select></div></div>
         <p id="estadoAlertas" class="table-status" role="status" aria-live="polite"></p>
         <div class="table-card"><div class="table-wrap"><table><caption class="visually-hidden">Alertas de inventario</caption><thead><tr><th scope="col">Producto</th><th scope="col">Tipo</th><th scope="col">Stock</th><th scope="col">Mínimo</th><th scope="col">Estado</th></tr></thead><tbody id="tablaAlertas"><tr><td colspan="5" class="empty-row">Cargando alertas…</td></tr></tbody></table></div></div>

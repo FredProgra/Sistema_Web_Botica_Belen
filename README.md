@@ -108,12 +108,6 @@ El sistema utiliza diferentes tecnologías para desarrollar la interfaz, gestion
 | Firebase | Servicios para la gestión de información y conexión con la base de datos. |
 | Firestore | Almacenamiento y consulta de información. |
 
-## 🏗️ Estructura del proyecto
-
-El proyecto está organizado en diferentes carpetas para facilitar la administración y el mantenimiento de sus archivos.
-
-COLOCAR CAPTURA 
-
 
 ## ⚙️ Funcionamiento general del sistema
 
@@ -168,7 +162,36 @@ Para ejecutar el proyecto de manera local, se pueden seguir estos pasos:
 
 ```bash
 git clone https://github.com/FredProgra/Sistema_Web_Botica_Belen.git
+cd Sistema_Web_Botica_Belen
 ```
+
+2. Iniciar un servidor local desde la carpeta que contiene `index.html`, `pages/`, `js/`, etc.:
+
+```bash
+python -m http.server 8000
+```
+
+3. Abrir en el navegador:
+
+```text
+http://localhost:8000/pages/login.html
+```
+
+> ⚠️ No abras `pages/login.html` con doble clic. El navegador bloquea los módulos JavaScript cuando se usa `file://` y el formulario no funcionará.
+>
+> También puedes servir la carpeta padre; el proyecto usa rutas relativas y funciona en subcarpetas:
+>
+> ```bash
+> python -m http.server 8000
+> ```
+>
+> y abrir `http://localhost:8000/NOMBRE_DE_LA_CARPETA/pages/login.html`.
+
+El sistema requiere conexión a internet para cargar Firebase, Bootstrap y los íconos desde sus CDN. El acceso usa las cuentas registradas en Firebase Authentication y el perfil correspondiente en Firestore (`usuario/{uid}` con estado `Activo`).
+
+> 🌐 Si publica el proyecto con GitHub Pages, agregue el dominio `fredprogra.github.io` en **Firebase Console → Authentication → Settings → Authorized domains**. Si usa Firebase Hosting, el dominio del proyecto ya está autorizado.
+>
+> 🔐 Si modifica `firestore.rules`, publíquelas con `firebase deploy --only firestore:rules` (requiere Firebase CLI y una cuenta con permisos sobre el proyecto).
 
 
 ## 🌐 Base de datos

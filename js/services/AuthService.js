@@ -18,7 +18,17 @@ export class AuthService {
 
   async obtenerPerfilValido(user = auth.currentUser) {
     if (!user) throw new Error("No existe una sesión autenticada.");
-    const perfilSnap = await getDoc(doc(db, "usuario", user.uid));
+    let perfilSnap;
+    try {
+      perfilSnap = await getDoc(doc(db, "usuario", user.uid));
+    } catch (error) {
+      if (error?.code === "permission-denied") {
+        const fallo = new Error("No se pudo validar el perfil. Verifique que la cuenta esté activa o comuníquese con el administrador.");
+        fallo.code = "permission-denied";
+        throw fallo;
+      }
+      throw error;
+    }
     if (!perfilSnap.exists()) throw new Error("La cuenta no tiene un perfil autorizado.");
     const perfil = perfilSnap.data();
     const estado = String(perfil.estado || "").toLowerCase();

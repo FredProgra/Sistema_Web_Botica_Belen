@@ -4,8 +4,13 @@
   const FONT_KEY = "botica_font_size";
   const CONTRAST_KEY = "botica_high_contrast";
 
-  let currentFontSize = parseInt(localStorage.getItem(FONT_KEY), 10) || 16;
-  let isHighContrast = localStorage.getItem(CONTRAST_KEY) === "true";
+  const almacen = {
+    get(clave) { try { return localStorage.getItem(clave); } catch { return null; } },
+    set(clave, valor) { try { localStorage.setItem(clave, valor); } catch {} }
+  };
+
+  let currentFontSize = parseInt(almacen.get(FONT_KEY), 10) || 16;
+  let isHighContrast = almacen.get(CONTRAST_KEY) === "true";
 
   function applySettings() {
     // Solo fijamos un tamaño si el usuario lo cambió; en 16 px respetamos
@@ -26,19 +31,19 @@
 
   window.alterarFuente = function (delta) {
     currentFontSize = Math.min(24, Math.max(14, currentFontSize + delta));
-    localStorage.setItem(FONT_KEY, currentFontSize);
+    almacen.set(FONT_KEY, currentFontSize);
     applySettings();
   };
 
   window.restablecerFuente = function () {
     currentFontSize = 16;
-    localStorage.setItem(FONT_KEY, currentFontSize);
+    almacen.set(FONT_KEY, currentFontSize);
     applySettings();
   };
 
   window.cambiarContraste = function () {
     isHighContrast = !isHighContrast;
-    localStorage.setItem(CONTRAST_KEY, isHighContrast);
+    almacen.set(CONTRAST_KEY, isHighContrast);
     applySettings();
     document.dispatchEvent(new Event("botica:contraste-cambiado"));
   };
@@ -54,10 +59,10 @@
       <div class="wcag-bar-container">
         <span class="wcag-label"><i class="bi bi-universal-access"></i> Accesibilidad:</span>
         <div class="wcag-buttons">
-          <button type="button" class="wcag-btn" onclick="alterarFuente(2)" aria-label="Aumentar tamaño de texto" title="Aumentar texto">A+</button>
-          <button type="button" class="wcag-btn" onclick="alterarFuente(-2)" aria-label="Disminuir tamaño de texto" title="Disminuir texto">A-</button>
-          <button type="button" class="wcag-btn" onclick="restablecerFuente()" aria-label="Restablecer tamaño de texto" title="Tamaño original">100%</button>
-          <button type="button" id="wcag-contrast-toggle" class="wcag-btn wcag-contrast-btn" onclick="cambiarContraste()" aria-label="Alternar modo de alto contraste" aria-pressed="false" title="Alto Contraste">
+          <button type="button" class="wcag-btn" onclick="alterarFuente(2)" aria-label="Aumentar tamaño de texto (A+)" title="Aumentar texto">A+</button>
+          <button type="button" class="wcag-btn" onclick="alterarFuente(-2)" aria-label="Disminuir tamaño de texto (A-)" title="Disminuir texto">A-</button>
+          <button type="button" class="wcag-btn" onclick="restablecerFuente()" aria-label="Restablecer tamaño de texto (100%)" title="Tamaño original">100%</button>
+          <button type="button" id="wcag-contrast-toggle" class="wcag-btn wcag-contrast-btn" onclick="cambiarContraste()" aria-label="Alto Contraste" aria-pressed="false" title="Alternar modo de alto contraste">
             <i class="bi bi-circle-half"></i> Alto Contraste
           </button>
         </div>

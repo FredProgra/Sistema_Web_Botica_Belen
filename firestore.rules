@@ -58,7 +58,8 @@ service cloud.firestore {
     }
 
     match /usuario/{uid} {
-      allow read: if active() && (request.auth.uid == uid || admin());
+      // Una cuenta inactiva debe poder leer su propio perfil para recibir un mensaje claro.
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
       allow create: if admin()
         && request.resource.data.keys().hasAll(['nombre','username','correo','rol','estado'])
         && validRole(request.resource.data.rol) && validState(request.resource.data.estado);

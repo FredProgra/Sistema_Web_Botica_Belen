@@ -28,7 +28,7 @@ button { cursor: pointer; }
 .chevron { color: var(--muted); }
 .layout { min-height: calc(100vh - 78px); display: flex; }
 .sidebar { width: 228px; flex: 0 0 228px; background: #fff; border-right: 1px solid var(--line); padding: 28px 15px; display: flex; flex-direction: column; }
-.menu-caption { margin: 0 12px 15px; color: #9aa3b6; font-size: 0.625rem; font-weight: 800; letter-spacing: 1.2px; }
+.menu-caption { margin: 0 12px 15px; color: #5b6577; font-size: 0.625rem; font-weight: 800; letter-spacing: 1.2px; }
 .menu-item { width: 100%; display: flex; align-items: center; gap: 13px; border: 0; background: transparent; color: #59647a; border-radius: 9px; padding: 13px 14px; margin-bottom: 7px; text-align: left; font-size: 0.8125rem; font-weight: 600; transition: .2s; }
 .menu-item span { width: 20px; font-size: 1.125rem; text-align: center; }
 .menu-item:hover { background: var(--blue-light); color: var(--blue-dark); }
@@ -40,7 +40,7 @@ button { cursor: pointer; }
 .hidden { display: none !important; }
 .welcome-banner { min-height: 205px; padding: 34px 40px; border-radius: 16px; color: white; background: linear-gradient(115deg, var(--blue-dark), var(--blue)); display: flex; align-items: center; justify-content: space-between; overflow: hidden; position: relative; box-shadow: 0 12px 28px #4568d829; }
 .welcome-banner:after { content: ""; position: absolute; width: 260px; height: 260px; border: 35px solid #ffffff16; border-radius: 50%; right: 100px; top: -110px; }
-.eyebrow { margin: 0 0 8px; color: var(--red); font-size: 0.625rem; letter-spacing: 1.3px; font-weight: 800; }
+.eyebrow { margin: 0 0 8px; color: #c62828; font-size: 0.625rem; letter-spacing: 1.3px; font-weight: 800; }
 .welcome-banner .eyebrow { color: var(--yellow); }
 .welcome-banner h1 { margin: 0 0 10px; font-size: 1.8125rem; color: white; }
 .welcome-banner p:last-child { margin: 0; color: #e5eaff; font-size: 0.8125rem; }
